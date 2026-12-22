@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_redux/flutter_redux.dart';
+import 'package:redux/redux.dart';
 
 import 'session.dart';
 import 'view/storefront.dart';
 
 void main() => runApp(const LabApp());
+
+Session reduce(Session value, dynamic cmd) {
+  return cmd is Command ? value.handle(cmd) : value;
+}
 
 class LabApp extends StatefulWidget {
   const LabApp({super.key});
@@ -13,21 +19,21 @@ class LabApp extends StatefulWidget {
 }
 
 class _LabAppState extends State<LabApp> {
-  final session = ValueNotifier(const Session());
-
-  void submit(Command cmd) {
-    session.value = session.value.handle(cmd);
-  }
+  final desk = Store<Session>(reduce, initialState: const Session());
 
   @override
   void dispose() {
-    session.dispose();
+    desk.teardown();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<Session>(
-        valueListenable: session,
-        builder: (_, value, child) => Storefront(value, submit),
+  Widget build(BuildContext context) => StoreProvider<Session>(
+        store: desk,
+        child: StoreBuilder<Session>(
+          builder: (_, store) => Storefront(
+            store.state, (cmd) => store.dispatch(cmd),
+          ),
+        ),
       );
 }
