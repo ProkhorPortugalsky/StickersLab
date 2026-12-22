@@ -1,33 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mobx/mobx.dart' as mx;
 
 import 'session.dart';
 import 'view/storefront.dart';
 
-void main() => runApp(const LabApp());
+void main() => runApp(LabApp());
 
-class LabApp extends StatefulWidget {
-  const LabApp({super.key});
+class Desk {
+  final current = mx.Observable(const Session());
 
-  @override
-  State<LabApp> createState() => _LabAppState();
+  void submit(Command cmd) => mx.runInAction(() {
+    current.value = current.value.handle(cmd);
+  });
 }
 
-class _LabAppState extends State<LabApp> {
-  final session = ValueNotifier(const Session());
-
-  void submit(Command cmd) {
-    session.value = session.value.handle(cmd);
-  }
+class LabApp extends StatelessWidget {
+  LabApp({super.key});
+  final desk = Desk();
 
   @override
-  void dispose() {
-    session.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<Session>(
-        valueListenable: session,
-        builder: (_, value, child) => Storefront(value, submit),
+  Widget build(BuildContext context) => Observer(
+        builder: (_) => Storefront(
+          desk.current.value, desk.submit,
+        ),
       );
 }
