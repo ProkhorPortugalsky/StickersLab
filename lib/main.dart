@@ -1,22 +1,33 @@
 import 'package:flutter/material.dart';
 
-import 'ui/_ui.dart';
-import 'ui_kit/_ui_kit.dart';
+import 'session.dart';
+import 'view/storefront.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() => runApp(const LabApp());
+
+class LabApp extends StatefulWidget {
+  const LabApp({super.key});
+
+  @override
+  State<LabApp> createState() => _LabAppState();
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class _LabAppState extends State<LabApp> {
+  final session = ValueNotifier(const Session());
 
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Sunny Stickers',
-      theme: AppTheme.darkTheme,
-      home: const HomeScreen(),
-    );
+  void submit(Command cmd) {
+    session.value = session.value.handle(cmd);
   }
+
+  @override
+  void dispose() {
+    session.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<Session>(
+        valueListenable: session,
+        builder: (_, value, child) => Storefront(value, submit),
+      );
 }
