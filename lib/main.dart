@@ -1,33 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'session.dart';
 import 'view/storefront.dart';
 
 void main() => runApp(const LabApp());
 
-class LabApp extends StatefulWidget {
+class Desk extends ValueNotifier<Session> {
+  Desk() : super(const Session());
+
+  void submit(Command cmd) => value = value.handle(cmd);
+}
+
+class LabApp extends StatelessWidget {
   const LabApp({super.key});
 
   @override
-  State<LabApp> createState() => _LabAppState();
-}
-
-class _LabAppState extends State<LabApp> {
-  final session = ValueNotifier(const Session());
-
-  void submit(Command cmd) {
-    session.value = session.value.handle(cmd);
-  }
-
-  @override
-  void dispose() {
-    session.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<Session>(
-        valueListenable: session,
-        builder: (_, value, child) => Storefront(value, submit),
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+        create: (_) => Desk(),
+        child: Builder(builder: (context) {
+          final desk = context.watch<Desk>();
+          return Storefront(desk.value, desk.submit);
+        }),
       );
 }
